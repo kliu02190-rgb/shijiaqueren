@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="试驾确认函">
+  <meta name="theme-color" content="#e31937">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>世纪汇 · 试驾邀约确认函</title>
+  <style>
+    :root {
+      --ink: #171a20;
+      --muted: #6b6b6b;
+      --soft: #8d8d8d;
+      --line: #ececec;
+      --red: #e31937;
+      --bg: #efefef;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    button, input, select, textarea { touch-action: manipulation; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: "PingFang SC", "Hiragino Sans GB", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding-bottom: calc(76px + env(safe-area-inset-bottom, 0));
+    }
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: #fff;
+      border-bottom: 1px solid #e6e6e6;
+      padding: 12px 16px 14px;
+      padding-top: calc(12px + env(safe-area-inset-top, 0));
+    }
+    @media (max-width: 860px) {
+      .top { position: static; }
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { font-size: 15px; font-weight: 600; letter-spacing: .04em; }
+    .brand span { color: var(--soft); font-weight: 400; margin-left: 8px; font-size: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      appearance: none;
+      border: 0;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 6px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      background: var(--ink);
+      color: #fff;
+    }
+    .btn.red { background: var(--red); }
+    .btn.ghost { background: #fff; color: var(--ink); border: 1px solid #ddd; }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .fields {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(110px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 11px;
+      color: var(--soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .field input, .field select {
+      height: 44px;
+      border: 1px solid #e2e2e2;
+      border-radius: 8px;
+      padding: 0 12px;
+      font: inherit;
+      font-size: 16px;
+      background: #fff;
+      width: 100%;
+    }
+    .top .actions { display: none; }
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0));
+      background: #fff;
+      border-top: 1px solid #e6e6e6;
+    }
+    .dock .btn { flex: 1; height: 46px; font-size: 15px; border-radius: 10px; }
+    .qrbox {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #f7f7f7;
+      border-radius: 10px;
+      align-items: center;
+      gap: 12px;
+    }
+    .qrbox.on { display: flex; }
+    .qrbox img { width: 88px; height: 88px; background: #fff; }
+    .qrbox p { font-size: 12px; color: var(--muted); line-height: 1.5; word-break: break-all; }
+    @media (max-width: 860px) {
+      .fields { grid-template-columns: 1fr 1fr; }
+      .brand span { display: none; }
+      .wrap { padding: 16px 12px 24px; }
+      .card { width: 100%; }
+    }
+    .mic {
+      border: 0;
+      background: none;
+      color: var(--red);
+      cursor: pointer;
+      font-size: 12px;
+      padding: 0;
+    }
+    .voice-bar {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #171a20;
+      color: #fff;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .voice-bar.on { display: block; }
+    .voice-bar b { color: #ffb4bc; font-weight: 500; }
+    .voice-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(23, 26, 32, .55);
+      padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0));
+      align-items: flex-end;
+    }
+    .voice-mask.on { display: flex; }
+    .voice-sheet {
+      width: 100%;
+      background: #fff;
+      border-radius: 16px;
+      padding: 22px 18px 16px;
+    }
+    .voice-sheet h2 {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .voice-sheet .ex {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .voice-sheet textarea {
+      width: 100%;
+      min-height: 96px;
+      border: 1px solid #e2e2e2;
+      border-radius: 10px;
+      padding: 12px;
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.5;
+      resize: none;
+    }
+    .voice-sheet .rowbtns {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .voice-sheet .rowbtns .btn { flex: 1; height: 46px; border-radius: 10px; font-size: 15px; }
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--soft);
+    }
+    .wrap { padding: 28px 16px 72px; }
+    .card {
+      width: min(400px, 100%);
+      margin: 0 auto;
+      background: #fff;
+      overflow: visible;
+    }
+    .head {
+      padding: 0;
+      background: #000;
+    }
+    .head img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .block {
+      padding: 28px 24px 8px;
+    }
+    .block + .block {
+      padding-top: 20px;
+    }
+    .block:last-child {
+      padding-bottom: 28px;
+    }
+    .mark {
+      width: 108px;
+      height: auto;
+      display: block;
+      margin: 0 auto 16px;
+    }
+    .title {
+      text-align: center;
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: .18em;
+    }
+    .kicker {
+      text-align: center;
+      font-size: 11px;
+      letter-spacing: .12em;
+      color: var(--soft);
+      margin-top: 8px;
+    }
+    .rule {
+      width: 18px;
+      height: 1px;
+      background: var(--ink);
+      margin: 16px auto 20px;
+    }
+    .greet { font-size: 13px; margin-bottom: 8px; }
+    .lead { font-size: 13px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+    .row b { font-weight: 400; color: var(--soft); font-size: 12px; letter-spacing: .08em; }
+    .shot { margin: 16px 0 0; }
+    .shot.bleed { margin-left: -24px; margin-right: -24px; }
+    .block > .shot:first-child { margin-top: 0; }
+    .shot + .shot { margin-top: 20px; }
+    .shot img { width: 100%; height: auto; display: block; }
+    .cap {
+      padding: 14px 0 4px;
+      font-size: 11px;
+      color: var(--soft);
+      letter-spacing: .04em;
+      text-align: center;
+    }
+    .sec {
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-align: center;
+      margin: 0 0 14px;
+    }
+    .pros {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin: 18px 0 8px;
+    }
+    .pro {
+      text-align: center;
+      padding: 10px 4px 8px;
+      background: #f7f7f7;
+    }
+    .pro strong {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+    .pro span { font-size: 10px; color: var(--muted); line-height: 1.4; }
+    .confirm {
+      text-align: center;
+      margin: 8px 0 16px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .confirm em { font-style: normal; color: var(--red); }
+    .note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.75;
+      margin-bottom: 8px;
+    }
+    .foot {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+      font-size: 11px;
+      color: var(--soft);
+      line-height: 1.8;
+    }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(72px + env(safe-area-inset-bottom, 0));
+      transform: translateX(-50%) translateY(8px);
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div class="top-row">
+      <div class="brand">试驾邀约确认函 <span>上海世纪汇</span></div>
+    </div>
+    <div class="fields">
+      <div class="field">
+        <label>称呼 <button class="mic" data-field="name" type="button">语音</button></label>
+        <input id="name" placeholder="张先生" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>日期 <button class="mic" data-field="date" type="button">语音</button></label>
+        <input id="date" type="date">
+      </div>
+      <div class="field">
+        <label>时间 <button class="mic" data-field="time" type="button">语音</button></label>
+        <input id="time" type="time" step="900">
+      </div>
+      <div class="field">
+        <label>车型 <button class="mic" data-field="model" type="button">语音</button></label>
+        <select id="model">
+          <option value="">请选择</option>
+          <option>Model 3</option>
+          <option>Model Y</option>
+          <option>Model Y L</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>顾问 <button class="mic" data-field="advisor" type="button">语音</button></label>
+        <input id="advisor" placeholder="你的名字" autocomplete="off">
+      </div>
+    </div>
+    <div class="voice-bar" id="voiceBar">正在听… 可以说：<b>王女士 明天下午两点 Model Y</b></div>
+    <div class="qrbox" id="qrbox">
+      <img id="qrimg" alt="手机扫码">
+      <p>手机 Safari 扫码即可用。<br>也可点输入框，用键盘麦克风说话。</p>
+    </div>
+    <p class="hint">手机请用 Safari 打开。点「语音填写」一次说完，例如 王女士 明天下午两点 Model Y，再点填入。</p>
+  </div>
+
+  <div class="wrap">
+    <article class="card" id="card">
+      <header class="head">
+        <img src="img/hero.jpg" alt="TESLA">
+      </header>
+
+      <section class="block">
+        <img class="mark" src="img/tesla-logo.png" alt="TESLA">
+        <h1 class="title">试驾邀约确认函</h1>
+        <p class="kicker">上海世纪汇体验店</p>
+        <div class="rule"></div>
+        <p class="greet">尊敬的<span id="vName">客户</span>：</p>
+        <p class="lead">感谢您对特斯拉的关注。专属试驾已为您预留，欢迎莅临上海世纪汇体验店。</p>
+        <div class="row"><b>日期</b><span id="vDate">待填写</span></div>
+        <div class="row"><b>时间</b><span id="vTime">待填写</span></div>
+        <div class="row"><b>车型</b><span id="vModel">待填写</span></div>
+        <div class="row"><b>顾问</b><span id="vAdvisor">待填写</span></div>
+        <div class="row"><b>地点</b><span>上海世纪汇体验店</span></div>
+      </section>
+
+      <section class="block">
+        <div class="shot bleed">
+          <img src="img/store.jpg" alt="上海世纪汇体验店门头">
+        </div>
+        <p class="cap">世纪大道 1 楼临街 · 星巴克旁</p>
+        <div class="pros">
+          <div class="pro"><strong>四线地铁</strong><span>2 / 4 / 6 / 9<br>世纪大道站</span></div>
+          <div class="pro"><strong>1 楼好找</strong><span>星巴克旁<br>不用找楼层</span></div>
+          <div class="pro"><strong>夜场可试</strong><span>10:00–22:00<br>下班也能来</span></div>
+        </div>
+      </section>
+
+      <section class="block">
+        <p class="sec">试驾路线</p>
+        <div class="shot bleed">
+          <img src="img/route.jpg" alt="世纪汇试乘试驾体验书">
+        </div>
+        <p class="cap">途经世纪大道、世纪公园、上海科技馆</p>
+      </section>
+
+      <section class="block">
+        <p class="sec">旧车免费评估</p>
+        <p class="note">到店试驾可同步做旧车免费评估检测，不挑车、不挑客户。<br>评估专家可上门，签约后 14 天通勤保障。</p>
+        <div class="shot bleed">
+          <img src="img/tradein.jpg" alt="特斯拉官方置换">
+        </div>
+        <div class="shot bleed">
+          <img src="img/finance.jpg" alt="入手特斯拉特从容">
+        </div>
+        <p class="cap">门店可完成旧车评估，金融方案到店详询</p>
+      </section>
+
+      <section class="block">
+        <p class="confirm">请回复 <em>【1】</em> 确认出席<br>改期请提前 2 小时告知顾问</p>
+        <p class="note">请携带本人驾驶证（电子版或照片均可），穿平底鞋。<br>建议提前 10 分钟到店。婴幼儿请妥善安排照看。</p>
+        <div class="foot">
+          地铁世纪大道站 8 / 11 / 12 口 · 广场 1 楼星巴克旁<br>
+          上海市浦东新区世纪大道 1192 号<br>
+          021-8024 8288
+        </div>
+      </section>
+    </article>
+  </div>
+  <div class="dock">
+    <button class="btn ghost" id="btnVoice" type="button">语音填写</button>
+    <button class="btn ghost" id="btnCopy" type="button">复制文案</button>
+    <button class="btn red" id="btnShot" type="button">发给微信</button>
+  </div>
+  <div class="voice-mask" id="voiceMask">
+    <div class="voice-sheet">
+      <h2 id="voiceTitle">语音填写</h2>
+      <p class="ex">请一次说完，例如：<b>王女士 明天下午两点 Model Y</b></p>
+      <textarea id="voiceText" placeholder="听到的内容会显示在这里"></textarea>
+      <div class="rowbtns">
+        <button class="btn ghost" id="btnVoiceCancel" type="button">取消</button>
+        <button class="btn red" id="btnVoiceDone" type="button">填入确认函</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="vendor/html2canvas.min.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const toastEl = $("toast");
+    let toastTimer;
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+    }
+
+    function cnDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso + "T12:00:00");
+      const week = "日一二三四五六"[d.getDay()];
+      return d.getMonth() + 1 + "月" + d.getDate() + "日 周" + week;
+    }
+
+    function cnTime(t) {
+      if (!t) return "";
+      const [h, m] = t.split(":");
+      const hour = Number(h);
+      const period = hour < 12 ? "上午" : hour < 18 ? "下午" : "晚上";
+      return period + " " + h + ":" + m;
+    }
+
+    function sync() {
+      $("vName").textContent = $("name").value.trim() || "客户";
+      $("vDate").textContent = cnDate($("date").value) || "待填写";
+      $("vTime").textContent = cnTime($("time").value) || "待填写";
+      $("vModel").textContent = $("model").value || "待填写";
+      $("vAdvisor").textContent = $("advisor").value.trim() || "待填写";
+    }
+
+    $("advisor").value = localStorage.getItem("shijihui-advisor") || "";
+    (function setMinDate() {
+      const n = new Date();
+      const m = String(n.getMonth() + 1).padStart(2, "0");
+      const d = String(n.getDate()).padStart(2, "0");
+      $("date").min = n.getFullYear() + "-" + m + "-" + d;
+    })();
+    ["name", "date", "time", "model", "advisor"].forEach((id) => {
+      $(id).addEventListener("input", sync);
+      $(id).addEventListener("change", sync);
+    });
+    $("advisor").addEventListener("change", () => {
+      localStorage.setItem("shijihui-advisor", $("advisor").value.trim());
+    });
+    sync();
+
+    function letterText() {
+      return [
+        "TESLA 上海世纪汇体验店",
+        "试驾邀约确认函",
+        "",
+        "尊敬的" + ($("name").value.trim() || "客户") + "：",
+        "",
+        "感谢您对特斯拉的关注。专属试驾已为您预留，欢迎莅临上海世纪汇体验店。",
+        "",
+        "日期：" + (cnDate($("date").value) || "______"),
+        "时间：" + (cnTime($("time").value) || "______"),
+        "车型：" + ($("model").value || "______"),
+        "顾问：" + ($("advisor").value.trim() || "______"),
+        "地点：上海世纪汇体验店",
+        "",
+        "请回复【1】确认出席。改期请提前2小时告知顾问。",
+        "",
+        "到店可同步做旧车免费评估检测，不挑车不挑客户。",
+        "",
+        "请携带本人驾驶证（电子版或照片均可），穿平底鞋，建议提前10分钟到店。",
+        "地铁2/4/6/9号线世纪大道站8、11、12口，广场1楼星巴克旁。",
+        "",
+        "上海市浦东新区世纪大道1192号 世纪汇广场1楼",
+        "021-80248288　每天 10:00–22:00"
+      ].join("\n");
+    }
+
+    function missingFields() {
+      const checks = [
+        ["name", "称呼"],
+        ["date", "日期"],
+        ["time", "时间"],
+        ["model", "车型"],
+        ["advisor", "顾问"]
+      ];
+      const miss = [];
+      checks.forEach(([id, label]) => {
+        if (!$(id).value.trim()) miss.push({ id, label });
+      });
+      return miss;
+    }
+
+    $("btnCopy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(letterText());
+        toast("文案已复制");
+      } catch (_) {
+        toast("复制失败，请在 Safari 中重试");
+      }
+    };
+
+    function downloadBlob(blob, name) {
+      const a = document.createElement("a");
+      a.download = name;
+      a.href = URL.createObjectURL(blob);
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+
+    async function canvasToBlob(canvas, type, quality) {
+      const mime = type || "image/png";
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+      if (blob) return blob;
+      const res = await fetch(canvas.toDataURL(mime, quality));
+      return res.blob();
+    }
+
+    async function copyPng(blob) {
+      if (!window.isSecureContext || !navigator.clipboard || !window.ClipboardItem) return false;
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function captureCard(scale) {
+      const card = $("card");
+      await Promise.all([...card.querySelectorAll("img")].map((img) => {
+        if (img.complete && img.naturalWidth) return Promise.resolve();
+        if (img.decode) return img.decode().catch(() => {});
+        return new Promise((res) => { img.onload = img.onerror = res; });
+      }));
+      const w = Math.ceil(card.getBoundingClientRect().width);
+      const h = Math.ceil(card.scrollHeight);
+      return html2canvas(card, {
+        scale: scale,
+        backgroundColor: "#ffffff",
+        useCORS: true,
+        allowTaint: true,
+        logging: false,
+        imageTimeout: 20000,
+        x: 0,
+        y: 0,
+        width: w,
+        height: h,
+        scrollX: 0,
+        scrollY: -window.scrollY,
+        windowWidth: w,
+        windowHeight: h,
+        onclone: (doc) => {
+          const clone = doc.getElementById("card");
+          if (!clone) return;
+          clone.style.overflow = "visible";
+          clone.style.width = w + "px";
+        }
+      });
+    }
+
+    async function sharePng(blob) {
+      const file = new File([blob], "试驾邀约确认函.png", { type: "image/png" });
+      if (navigator.share) {
+        try {
+          if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+            await navigator.share({ files: [file], title: "试驾邀约确认函" });
+            return "shared";
+          }
+        } catch (err) {
+          if (err && err.name === "AbortError") return "abort";
+        }
+      }
+      if (await copyPng(blob)) return "copied";
+      const mobile = /iPhone|iPad|Android/i.test(navigator.userAgent);
+      if (mobile) {
+        const url = URL.createObjectURL(blob);
+        const opened = window.open(url, "_blank");
+        if (!opened) location.href = url;
+        return "open";
+      }
+      downloadBlob(blob, "试驾邀约确认函.png");
+      return "download";
+    }
+
+    $("btnShot").onclick = async () => {
+      const btn = $("btnShot");
+      if (btn.disabled) return;
+      if (typeof html2canvas !== "function") {
+        toast("截图组件未加载，请刷新后再试");
+        return;
+      }
+      const miss = missingFields();
+      if (miss.length) {
+        toast("请先填写" + miss.map((x) => x.label).join("、"));
+        $(miss[0].id).focus();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "生成中…";
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      try {
+        const w = Math.max(1, $("card").getBoundingClientRect().width);
+        const h = Math.max(1, $("card").scrollHeight);
+        const maxScale = Math.sqrt((12 * 1024 * 1024) / (w * h));
+        const dpr = window.devicePixelRatio || 2;
+        const hi = Math.min(3, Math.max(2, dpr), maxScale);
+        const scales = [hi, Math.min(2, maxScale), 1.5, 1].filter((s, i, arr) => s >= 1 && arr.indexOf(s) === i);
+        let canvas = null;
+        for (let i = 0; i < scales.length; i++) {
+          try {
+            canvas = await captureCard(scales[i]);
+            break;
+          } catch (_) {}
+        }
+        if (!canvas) throw new Error("capture");
+        const blob = await canvasToBlob(canvas, "image/png");
+        if (!blob) throw new Error("blob");
+        const result = await sharePng(blob);
+        if (result === "shared") toast("选微信发给客户即可");
+        else if (result === "copied") toast("已复制，去微信粘贴");
+        else if (result === "open") toast("长按图片，转发到微信");
+        else if (result === "abort") toast("已取消");
+        else toast("已保存图片，发到微信即可");
+      } catch (err) {
+        if (err && err.name === "AbortError") toast("已取消");
+        else toast("生成失败，请用 Safari 打开后再试");
+      }
+      btn.disabled = false;
+      btn.textContent = "发给微信";
+    };
+
+    (function showPhoneQr() {
+      const lan = new URLSearchParams(location.search).get("lan");
+      if (!lan) return;
+      const box = $("qrbox");
+      const img = $("qrimg");
+      if (!box || !img) return;
+      img.src = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(lan);
+      box.classList.add("on");
+    })();
+
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function parseVoice(text, only) {
+      const raw = text.replace(/\s+/g, "");
+      const out = {};
+
+      if (!only || only === "model") {
+        if (/YL|Y L|Y大|六座|ModelYL|modelyl/i.test(text) || /Y\s*L/.test(text)) out.model = "Model Y L";
+        else if (/Model\s*3|model3|Model3|三|3\b/.test(text) && !/Y/.test(text)) out.model = "Model 3";
+        else if (/Model\s*Y|model y|ModelY|焕新Y/.test(text) || /[Yy](?!L)/.test(text)) out.model = "Model Y";
+        else if (/三/.test(raw) && !/点|月/.test(raw)) out.model = "Model 3";
+      }
+
+      if (!only || only === "name") {
+        const m = text.match(/([\u4e00-\u9fa5]{1,3})(先生|女士|老师|总|姐|哥)/);
+        if (m) out.name = m[1] + m[2];
+      }
+
+      if (!only || only === "advisor") {
+        const m = text.match(/顾问([\u4e00-\u9fa5]{1,3})/) || text.match(/我是([\u4e00-\u9fa5]{1,3})/);
+        if (m) out.advisor = m[1];
+        else if (only === "advisor") out.advisor = raw.replace(/顾问/g, "");
+      }
+
+      if (!only || only === "date") {
+        const now = new Date();
+        let d = null;
+        if (/今天|今日/.test(text)) d = now;
+        else if (/明天|明日/.test(text)) { d = new Date(now); d.setDate(d.getDate() + 1); }
+        else if (/后天/.test(text)) { d = new Date(now); d.setDate(d.getDate() + 2); }
+        else {
+          const w = text.match(/周([一二三四五六日天])/) || text.match(/星期([一二三四五六日天])/);
+          if (w) {
+            const map = { 日: 0, 天: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6 };
+            const target = map[w[1]];
+            d = new Date(now);
+            let add = (target - d.getDay() + 7) % 7;
+            if (add === 0) add = 7;
+            d.setDate(d.getDate() + add);
+          }
+          const md = raw.match(/(\d{1,2})月(\d{1,2})/) || raw.match(/(\d{1,2})号/);
+          if (md) {
+            d = d || new Date(now);
+            if (md[2]) { d.setMonth(Number(md[1]) - 1); d.setDate(Number(md[2])); }
+            else d.setDate(Number(md[1]));
+          }
+        }
+        if (d) {
+          const m = String(d.getMonth() + 1).padStart(2, "0");
+          const day = String(d.getDate()).padStart(2, "0");
+          out.date = d.getFullYear() + "-" + m + "-" + day;
+        }
+      }
+
+      if (!only || only === "time") {
+        let hour = null, min = "00";
+        const hm = raw.match(/(\d{1,2})[点:：时](\d{1,2})?/);
+        const cn = { 一: 1, 两: 2, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 };
+        if (hm) {
+          hour = Number(hm[1]);
+          if (hm[2]) min = String(hm[2]).padStart(2, "0");
+        } else {
+          const cnH = raw.match(/([一二两三四五六七八九十]+)点/);
+          if (cnH) {
+            const s = cnH[1];
+            if (s === "十") hour = 10;
+            else if (s.startsWith("十")) hour = 10 + (cn[s.slice(1)] || 0);
+            else hour = cn[s];
+          }
+        }
+        if (hour != null) {
+          if (/半/.test(raw)) min = "30";
+          if (/下午|晚上|傍晚/.test(text) && hour < 12) hour += 12;
+          if (/中午/.test(text) && hour < 11) hour = 12;
+          if (/上午|早上|晨/.test(text) && hour === 12) hour = 0;
+          out.time = String(hour).padStart(2, "0") + ":" + min;
+        }
+      }
+
+      return out;
+    }
+
+    function applyParsed(out) {
+      if (out.name) $("name").value = out.name;
+      if (out.date) $("date").value = out.date;
+      if (out.time) $("time").value = out.time;
+      if (out.model) $("model").value = out.model;
+      if (out.advisor) $("advisor").value = out.advisor;
+      sync();
+      const adv = $("advisor").value.trim();
+      if (adv) localStorage.setItem("shijihui-advisor", adv);
+    }
+
+    let recKeep = false;
+    let recObj = null;
+    let voiceOnly = "";
+
+    function stopListen() {
+      recKeep = false;
+      if (recObj) {
+        try { recObj.stop(); } catch (_) {}
+        recObj = null;
+      }
+    }
+
+    function startListen() {
+      if (!Speech || !window.isSecureContext) return false;
+      stopListen();
+      recKeep = true;
+      let restarts = 0;
+      const rec = new Speech();
+      rec.lang = "zh-CN";
+      rec.interimResults = true;
+      rec.continuous = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = (e) => {
+        let text = "";
+        for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript;
+        $("voiceText").value = text;
+        $("voiceTitle").textContent = "正在听…";
+      };
+      rec.onerror = (e) => {
+        if (e.error === "not-allowed") {
+          recKeep = false;
+          $("voiceTitle").textContent = "请允许麦克风";
+          toast("请允许麦克风权限后再试");
+        }
+      };
+      rec.onend = () => {
+        if (recKeep && restarts < 3) {
+          restarts += 1;
+          setTimeout(() => {
+            if (!recKeep) return;
+            try { rec.start(); } catch (_) {}
+          }, 280);
+        }
+      };
+      try {
+        rec.start();
+        recObj = rec;
+        return true;
+      } catch (_) {
+        recKeep = false;
+        return false;
+      }
+    }
+
+    function openVoice(only) {
+      voiceOnly = only || "";
+      $("voiceText").value = "";
+      $("voiceMask").classList.add("on");
+      const ok = startListen();
+      if (ok) {
+        $("voiceTitle").textContent = "正在听，请说";
+      } else {
+        $("voiceTitle").textContent = "语音填写";
+        setTimeout(() => $("voiceText").focus(), 200);
+      }
+    }
+
+    function commitVoice() {
+      const text = $("voiceText").value.trim();
+      stopListen();
+      $("voiceMask").classList.remove("on");
+      if (!text) {
+        toast("没听到内容，请再说一次");
+        return;
+      }
+      applyParsed(parseVoice(text, voiceOnly));
+      toast("已填入，请看下方确认函");
+    }
+
+    $("btnVoice").onclick = () => openVoice();
+    $("btnVoiceDone").onclick = commitVoice;
+    $("btnVoiceCancel").onclick = () => {
+      stopListen();
+      $("voiceMask").classList.remove("on");
+    };
+    document.querySelectorAll(".mic").forEach((btn) => {
+      btn.onclick = () => openVoice(btn.dataset.field);
+    });
+  </script>
+</body>
+</html>

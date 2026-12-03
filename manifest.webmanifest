@@ -1,0 +1,9 @@
+{
+  "name": "世纪汇试驾确认函",
+  "short_name": "试驾确认函",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#efefef",
+  "theme_color": "#e31937",
+  "orientation": "portrait-primary"
+}
